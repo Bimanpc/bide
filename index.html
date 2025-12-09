@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI LLM BAT Script IDE</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #1e1e1e; color: #ddd; }
+    #editor { height: 70vh; border: 1px solid #444; }
+    #controls { padding: 10px; background: #2d2d2d; }
+    button { margin-right: 10px; padding: 6px 12px; }
+    #output { height: 20vh; overflow-y: auto; background: #111; padding: 10px; border-top: 1px solid #444; }
+  </style>
+</head>
+<body>
+  <h2 style="padding:10px;">AI LLM BAT Script IDE</h2>
+  <textarea id="editor">// Write your BAT script here
+echo Hello World
+pause</textarea>
+  
+  <div id="controls">
+    <button onclick="downloadBAT()">💾 Save BAT</button>
+    <button onclick="runLLM()">🤖 Ask AI</button>
+  </div>
+  
+  <div id="output"></div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/shell/shell.min.js"></script>
+  <script>
+    // Initialize CodeMirror
+    const editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+      mode: "shell",
+      theme: "default",
+      lineNumbers: true
+    });
+
+    // Save BAT file
+    function downloadBAT() {
+      const code = editor.getValue();
+      const blob = new Blob([code], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "script.bat";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      log("BAT script saved as script.bat");
+    }
+
+    // AI/LLM integration (replace endpoint with your backend)
+    async function runLLM() {
+      const code = editor.getValue();
+      log("Sending to AI...");
+      try {
+        const res = await fetch("http://localhost:5000/llm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: code })
+        });
+        const data = await res.json();
+        log("AI Suggestion:\n" + data.reply);
+      } catch (e) {
+        log("Error contacting AI: " + e.message);
+      }
+    }
+
+    // Output log
+    function log(msg) {
+      const out = document.getElementById("output");
+      out.textContent += msg + "\n";
+      out.scrollTop = out.scrollHeight;
+    }
+  </script>
+</body>
+</html>
